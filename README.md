@@ -1,19 +1,19 @@
-# Obsidirag
+# 🧠 Obsidirag
 
-Automatic [LightRAG](https://github.com/HKUDS/LightRAG) indexing for Obsidian. Keeps your vault continuously synced to a LightRAG knowledge graph — no manual ingestion, no chat UI. Query your indexed vault via an external MCP server or the LightRAG API directly.
+[LightRAG](https://github.com/HKUDS/LightRAG) knowledge graph indexing for Obsidian via **manual curation** — you choose which files and folders to index through right-click context menus and command palette actions. No chat UI — query your indexed vault via an external MCP server or the LightRAG API directly.
 
-## What it does
+## ✨ What it does
 
-- **Starts a LightRAG server** automatically when Obsidian opens (or connects to an existing one)
-- **Full-scans your vault** on first load, indexing all eligible files
-- **Watches for changes** — new, modified, deleted, and renamed files are synced incrementally
-- **Tracks what's indexed** via MD5 content hashes, so only actual changes trigger re-indexing
-- **Handles deletions** — removed or renamed notes are cleaned up in LightRAG's graph
-- **Right-click to exclude** — remove individual files from the index and exclude them from future scans
+- **🎯 You choose what to index** — right-click files or folders to add them to the knowledge graph
+- **🔄 Tracks changes** — tracked files are automatically re-indexed on save (debounced)
+- **📋 Optional new-file prompts** — get asked whether to index newly created files
+- **🔍 MD5 change detection** — only actual content changes trigger re-indexing, reliable across sync services
+- **🧹 Prune stale data** — clean up orphaned documents in LightRAG that aren't tracked locally
+- **🖥️ Manages the server** — spawns and monitors a LightRAG process, or connects to an external one
 
-## Installation
+## 📦 Installation
 
-1. Build the plugin (see [Development](#development)) or download a release
+1. Build the plugin (see [Development](#-development)) or download a release
 2. Copy `main.js`, `manifest.json`, and `styles.css` into your vault at `.obsidian/plugins/obsidirag/`
 3. Enable "Obsidirag" in Obsidian's Community Plugins settings
 4. Configure your LLM and embedding provider in the plugin settings
@@ -26,7 +26,7 @@ You need a working `lightrag-server` installation. Install it via pip:
 pip install lightrag-hku[api]
 ```
 
-Or point the plugin at any existing LightRAG server by disabling auto-start and configuring the host/port.
+Or point the plugin at any existing LightRAG server by disabling "Manage server process" and configuring the host/port.
 
 For PDF/DOCX/PPTX/XLSX support, ensure the parsing libraries are installed:
 
@@ -36,7 +36,7 @@ pip install pypdf python-docx python-pptx openpyxl
 
 For higher-quality document parsing (OCR, structured Markdown output), you can optionally install [Docling](https://github.com/DS4SD/docling) and pass `--docling` via the custom env vars or server command. This is not required — LightRAG falls back to the above libraries automatically.
 
-## Configuration
+## ⚙️ Configuration
 
 Open **Settings > Obsidirag** in Obsidian. Settings are grouped into six sections.
 
@@ -44,7 +44,7 @@ Open **Settings > Obsidirag** in Obsidian. Settings are grouped into six section
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| Auto-start server | `true` | Spawn LightRAG on Obsidian launch. Disable to connect to an external server. |
+| Manage server process | `true` | Spawn and manage the LightRAG process. Disable to connect to an external server. |
 | Server command | `lightrag-server` | Command/path to start the server (supports `~/` paths) |
 | Host | `localhost` | Server hostname |
 | Port | `9621` | Server port |
@@ -73,12 +73,11 @@ Open **Settings > Obsidirag** in Obsidian. Settings are grouped into six section
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| Enable automatic indexing | `true` | Toggle all automatic indexing |
 | File types | `all` | `all` (md, txt, pdf, docx, ...) or `markdown` only |
+| Prompt on new file | `false` | Show a confirmation popup when a new file is created |
 | Excluded folders | `.obsidian, .trash, .obsidirag` | Comma-separated folders to skip |
 | Excluded files | `lightrag.log` | Comma-separated file names/paths to skip |
-| Debounce delay | `5000` ms | Wait time after last edit before indexing a modified file |
-| Batch size | `10` | Text files per batch during full scan |
+| Batch size | `10` | Text files per batch during bulk indexing |
 
 ### Advanced
 
@@ -91,19 +90,20 @@ Open **Settings > Obsidirag** in Obsidian. Settings are grouped into six section
 
 ### Actions
 
-- **Restart** — Stop and restart the LightRAG server
-- **Re-index** — Clear all tracking data and re-index the entire vault
-- **Clear tracking** — Remove tracking data without re-indexing (next startup does a full scan)
+- **▶️ Start** — Start the LightRAG server
+- **⏹️ Stop** — Stop the LightRAG server
+- **🔁 Restart** — Stop and restart the LightRAG server
+- **🗑️ Clear tracking** — Remove tracking data without deleting documents from LightRAG
 
-## Supported providers
+## 🔌 Supported providers
 
 LLM and embedding bindings match what `lightrag-server` accepts:
 
-**LLM:** `openai` &middot; `ollama` &middot; `lollms` &middot; `openai-ollama` &middot; `azure_openai` &middot; `aws_bedrock` &middot; `gemini`
+**LLM:** `openai` · `ollama` · `lollms` · `openai-ollama` · `azure_openai` · `aws_bedrock` · `gemini`
 
-**Embedding:** `openai` &middot; `ollama` &middot; `lollms` &middot; `azure_openai` &middot; `aws_bedrock` &middot; `jina` &middot; `gemini`
+**Embedding:** `openai` · `ollama` · `lollms` · `azure_openai` · `aws_bedrock` · `jina` · `gemini`
 
-## Supported file types
+## 📄 Supported file types
 
 **Text** (read as UTF-8, sent via `POST /documents/texts`):
 `md`, `txt`, `csv`, `html`, `htm`, `xml`, `json`, `yaml`, `yml`, `log`, `ini`, `cfg`, `conf`, `tex`, `rtf`
@@ -115,63 +115,65 @@ PDF, DOCX, PPTX, and XLSX are parsed by LightRAG using `pypdf`, `python-docx`, `
 
 Set "File types" to "Markdown only" in settings to restrict indexing to `.md` files.
 
-## Commands
+## 🖱️ Right-click context menu
+
+### On files
+
+| Menu Item | Shows When | Action |
+|-----------|-----------|--------|
+| ➕ Add to Obsidirag index | File is eligible but not tracked | Index into LightRAG |
+| 🔄 Re-index in Obsidirag | File is tracked | Re-read + re-upload |
+| 🗑️ Remove from Obsidirag index | File is tracked | Delete from LightRAG + tracker |
+
+### On folders
+
+| Menu Item | Shows When | Action |
+|-----------|-----------|--------|
+| 📁 Add folder to Obsidirag index | Always (on folders) | Index all eligible untracked files recursively |
+| 📁 Remove folder from Obsidirag index | Folder has tracked files | Remove all tracked files within |
+
+## 🎮 Commands
 
 Open the command palette (`Cmd/Ctrl+P`) and search for:
 
 | Command | Description |
 |---------|-------------|
-| Obsidirag: Re-index entire vault | Clears tracking data and does a full re-scan |
-| Obsidirag: Restart LightRAG server | Stops and restarts the server process |
-| Obsidirag: Pause automatic indexing | Temporarily stops all indexing |
-| Obsidirag: Resume automatic indexing | Resumes indexing (catches up on changes) |
-| Obsidirag: Prune unknown documents from LightRAG | Removes documents from LightRAG that aren't tracked by the plugin (e.g. stale test data) |
+| Index current file | Index the active editor file |
+| Re-index all tracked files | Re-read and re-upload all currently tracked files |
+| Show indexed files | Open a modal listing all tracked files with re-index/remove actions |
+| Start LightRAG server | Start the server process |
+| Stop LightRAG server | Stop the server process |
+| Restart LightRAG server | Stop and restart the server |
+| Prune unknown documents from LightRAG | Remove documents from LightRAG that aren't tracked locally |
 
-## File context menu
-
-Right-click any indexed file in the vault to see **"Remove from Obsidirag index"**. This deletes the document from LightRAG and adds the file to the excluded files list so it won't be re-indexed.
-
-## Status bar
+## 📊 Status bar
 
 The status bar indicator shows the current state:
 
-- **Green** — Server running, ready
-- **Yellow** — Server starting up
-- **Blue (pulsing)** — Scanning vault or indexing files
-- **Red** — Server stopped or error
+| Color | Label | Meaning |
+|-------|-------|---------|
+| 🟢 Green | Ready | Server running, idle |
+| 🟡 Yellow | Starting... | Server is starting up |
+| 🔵 Blue | Indexing... | Files are being indexed |
+| 🔴 Red | Error / Stopped | Server error or not running |
 
-Text labels: *Ready*, *Starting...*, *Scanning...*, *Indexing...*, *Paused*, *Error*, *Stopped*.
+## 🔧 How indexing works
 
-## How indexing works
+### Manual curation
 
-### Startup
+Indexing is entirely manual — you decide what enters the knowledge graph:
 
-1. Plugin loads and connects to (or spawns) the LightRAG server
-2. Loads the index tracker from `.obsidirag/index-tracker.json`
-3. Performs a full vault scan:
-   - Computes MD5 hash of each eligible file
-   - Compares against stored hashes — only changed/new files are queued
-   - Files in the tracker but missing from the vault are deleted from LightRAG
-4. Sends queued files to LightRAG in batches. LightRAG handles deduplication and processing internally.
+1. **Right-click** a file or folder and choose "Add to Obsidirag index"
+2. Use the **command palette** to index the current file
+3. Use **"Show indexed files"** to see everything that's tracked, with options to re-index or remove
 
-### Incremental updates
+### Automatic re-indexing of tracked files
 
-After the initial scan, vault events drive indexing:
-
-- **File created** — Indexed immediately
-- **File modified** — Debounced (default 5s after last edit), then hash-checked and re-indexed if changed
-- **File deleted** — Removed from LightRAG using the stored document ID
-- **File renamed** — Old entry deleted, new entry indexed
-
-All vault event listeners are registered inside `workspace.onLayoutReady()` to avoid spurious create events during vault initialization.
+Once a file is tracked, edits are detected automatically. When you save a tracked file, it's re-indexed after a 5-second debounce. This only applies to files you've already chosen to index — new files are never indexed automatically (unless you enable "Prompt on new file").
 
 ### Change detection
 
-The tracker stores an MD5 hash of each file's content (not just mtime). This ensures reliable change detection even when files are synced via Dropbox, iCloud, Git, or other tools that may not preserve modification times.
-
-### LightRAG data storage
-
-LightRAG's workspace (graph database, caches, internal files) is stored in `.obsidirag/lightrag/` within the vault. This directory is excluded from indexing to prevent feedback loops.
+The tracker stores an MD5 hash of each file's content (not mtime). This ensures reliable change detection even when files are synced via Dropbox, iCloud, Git, or other tools that may not preserve modification times.
 
 ### Tracking data
 
@@ -189,32 +191,36 @@ Stored in `.obsidirag/index-tracker.json` at the vault root. Each entry records:
 
 Writes are atomic (write to temp file, then rename) to prevent corruption.
 
+### LightRAG data storage
+
+LightRAG's workspace (graph database, caches, internal files) is stored in `.obsidirag/lightrag/` within the vault. This directory is excluded from indexing to prevent feedback loops.
+
 ### Server shutdown
 
-When Obsidian quits, the plugin sends SIGTERM to the LightRAG process, waits up to 5 seconds, then SIGKILL. A `process.on('exit')` handler ensures the child process is killed even if Obsidian exits abruptly.
+When Obsidian quits, the plugin sends SIGTERM to the LightRAG process and waits up to 5 seconds for graceful shutdown. SIGKILL is never used — this protects LightRAG's data integrity.
 
-## Architecture
+## 🏗️ Architecture
 
 ```
 src/
-├── main.ts                # Plugin entry point — wires everything together
-├── types.ts               # Shared type definitions
-├── constants.ts           # Defaults, file extensions, timing constants
-├── settings.ts            # Native Obsidian PluginSettingTab
+├── main.ts                  # Plugin entry point — commands, context menus, lifecycle
+├── types.ts                 # Shared type definitions
+├── constants.ts             # Defaults, file extensions, timing constants
+├── settings.ts              # Native Obsidian PluginSettingTab (6 sections)
 ├── server/
-│   ├── ServerManager.ts   # LightRAG process lifecycle (spawn, health, kill)
-│   └── LightRAGClient.ts  # Typed HTTP client for LightRAG API
+│   ├── ServerManager.ts     # LightRAG process lifecycle (spawn, health, stop)
+│   └── LightRAGClient.ts    # Typed HTTP client for LightRAG API
 ├── indexer/
-│   ├── IndexTracker.ts    # Persistent hash-based tracking of indexed files
-│   ├── VaultIndexer.ts    # Full scan + incremental indexing orchestrator
-│   └── EventHandler.ts    # Vault event watcher with per-file debouncing
+│   ├── IndexTracker.ts      # Persistent hash-based tracking of indexed files
+│   └── VaultIndexer.ts      # Manual indexing: indexFile, indexFiles, removeFile, removeFiles, reindexTracked
 └── ui/
-    └── StatusBar.ts       # Server + indexing status indicator
+    ├── StatusBar.ts          # Colored dot + label status indicator
+    └── IndexedFilesModal.ts  # Modal listing all tracked files with actions
 ```
 
 Zero runtime dependencies beyond Obsidian's API and Node.js builtins (`child_process`, `crypto`, `os`).
 
-## Development
+## 🛠️ Development
 
 ```bash
 # Install dependencies
@@ -232,6 +238,6 @@ npx tsc --noEmit
 
 The build produces a single `main.js` file via esbuild.
 
-## License
+## 📝 License
 
 MIT

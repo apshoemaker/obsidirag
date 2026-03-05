@@ -108,7 +108,7 @@ Six sections in the settings tab:
 - **Server**: manageServerProcess, serverCommand, host, port, workingDir
 - **LLM**: binding (openai/ollama/etc.), model, apiKey, host
 - **Embedding**: binding, model, apiKey, host, dimensions
-- **Indexing**: fileTypes, excludedFolders, excludedFiles, batchSize
+- **Indexing**: fileTypes, promptOnNewFile, excludedFolders, excludedFiles, batchSize
 - **Advanced**: chunkSize, chunkOverlap, maxAsync, customEnvVars
 - **Actions**: start/stop/restart server, clear tracking
 
@@ -118,11 +118,12 @@ Six sections in the settings tab:
 |----------|-------|
 | Health check interval | 30s |
 | Health check timeout | 5s |
-| Server startup timeout | 60s |
+| Server startup timeout | 5 min |
 | Server startup poll | 2s |
 | Graceful shutdown timeout | 5s |
 | Pipeline poll interval | 2s |
 | Pipeline poll timeout | 5 min |
+| Modify debounce delay | 5s |
 
 ## TypeScript Gotcha
 

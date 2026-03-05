@@ -1,0 +1,21 @@
+{
+	"name": "obsidirag",
+	"version": "0.2.0",
+	"description": "Manual LightRAG indexing for Obsidian",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "node esbuild.config.mjs production",
+		"deploy": "npm run build && node scripts/deploy.mjs"
+	},
+	"keywords": ["obsidian", "lightrag", "rag", "indexing"],
+	"author": "",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^20.11.0",
+		"builtin-modules": "^3.3.0",
+		"esbuild": "^0.20.0",
+		"obsidian": "latest",
+		"typescript": "^5.3.0"
+	}
+}

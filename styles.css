@@ -1,0 +1,35 @@
+.obsidirag-status {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	cursor: pointer;
+}
+
+.obsidirag-status-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	display: inline-block;
+}
+
+.obsidirag-status-dot--green {
+	background-color: #4caf50;
+}
+
+.obsidirag-status-dot--yellow {
+	background-color: #ff9800;
+}
+
+.obsidirag-status-dot--red {
+	background-color: #f44336;
+}
+
+.obsidirag-status-dot--blue {
+	background-color: #2196f3;
+	animation: obsidirag-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes obsidirag-pulse {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.4; }
+}
